@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music App</title>
+<link rel="stylesheet" href="styles.css">
+
+<style>
+.player-ui {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background: #111;
+    color: white;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.controles button {
+    background: #1db954;
+    border: none;
+    color: white;
+    padding: 10px;
+    margin: 0 5px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.controles button:hover {
+    background: #17a44b;
+}
+</style>
+
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>🎵MI BIBLIOTECA</h2>
+        <button class="btn" onclick="crearLista()">+ Crear lista</button>
+        <button class="btn" onclick="irExplorar()">Explorar</button>
+        <div id="listas"></div>
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <input type="text"
+        placeholder="🔍 Buscar música..."
+        id="buscador"
+        onkeyup="buscarCancion()">
+          
+           <a href="/"><button>Cerrar sesión</button></a>
+        </div>
+
+        <div class="apps">
+            <h3>Escuchar en:</h3>
+            <div class="icons">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/1/19/Spotify_logo_without_text.svg" onclick="abrirSpotify()">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/6/6a/Youtube_Music_icon.svg" onclick="abrirYTMusic()">
+            </div>
+        </div>
+
+        <section>
+            <h2>CANCIONES EN TENDENCIA</h2>
+            <div class="cards">
+
+                <div class="card cancion" onclick="reproducir(0)" ondblclick="agregarALista(0)">
+                    <img src="imagenes/ab67616d0000b2731dd0fa6504775ad61816a3e9.jpeg">
+                    <p>THE WEEKEND</p>
+                </div>
+
+                <div class="card cancion" onclick="reproducir(1)" ondblclick="agregarALista(1)">
+                <img src="imagenes/mytawers.jpg">
+                <p>MYTAWERS LA PLAYA</p>
+            </div>
+
+            <div class="card cancion" onclick="reproducir(2)" ondblclick="agregarALista(2)">
+                <img src="imagenes/carol.JFIF">
+                <p>KAROL G ME SIENTO GRANDE POR TI</p>
+            </div>
+              
+
+                <div class="card cancion" onclick="reproducir(3)" ondblclick="agregarALista(3)">
+                    <img src="imagenes/unnamed.PNG">
+                    <p>PHONK</p>
+                </div>
+
+                
+
+                <div class="card cancion" onclick="reproducir(4)" ondblclick="agregarALista(4)">
+                    <img src="imagenes/bad.JFIF">
+                    <p>BAD BUNNY</p>
+                </div>
+          
+              
+
+                <div class="card cancion" onclick="reproducir(5)" ondblclick="agregarALista(5)">
+    <img src="imagenes/logotipo-musica-phonk_80888-13.avif">
+    <p>AGRESIVE FONK</p>
+</div>
+
+</div>
+</section>
+
+<section>
+            
+
+            <section>
+                <h2>CATEGORIAS ROCK</h2>
+                <div class="cards circle">
+
+                    <div class="card cancion" onclick="reproducir(6)" ondblclick="agregarALista(6)">
+                        <img src="imagenes/roc1.jfif">
+                        <p>MEJOR ROK G</p>
+                    </div>
+
+                    <div class="card cancion" onclick="reproducir(7)" ondblclick="agregarALista(7)">
+                        <img src="imagenes/roc2.webp">
+                        <p>ROCK CLASICO</p>
+                    </div>
+
+                    <div class="card cancion" onclick="reproducir(8)" ondblclick="agregarALista(8)">
+                        <img src="imagenes/roc3.jfif">
+                        <p>ROCK URVANO</p>
+                    </div>
+
+                    <div class="card cancion" onclick="reproducir(9)" ondblclick="agregarALista(9)">
+                        <img src="imagenes/ROCK4.jfif">
+                        <p>ROCK BEST</p>
+                    </div>
+
+                    <div class="card cancion" onclick="reproducir(10)">
+                        <img src="imagenes/ROCK5.jfif">
+                        <p>ROCK VERCION</p>
+                    </div>
+
+                    <div class="card cancion" onclick="reproducir(11)" ondblclick="agregarALista(11)">
+                        <img src="imagenes/ROCK6.jfif">
+                        <p>ROCK AGRESIVE</p>
+                    </div>
+
+                </div>
+            </section>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- PLAYER -->
+<div class="player-ui">
+    <span id="tituloCancion">🎵 Ninguna canción</span>
+
+    <div class="controles">
+        <button onclick="anterior()">⏮</button>
+        <button onclick="togglePlay()">⏯</button>
+        <button onclick="siguiente()">⏭</button>
+
+        <!-- PARTE MODIFICADA DEL PLEYER-->
+
+        <div class="barra">
+    <div id="progreso"></div>
+</div>
+    </div>
+
+    <audio id="player"></audio>
+</div>
+
+
+<script>
+// 🎵 LISTA COMPLETA DE TU PAPI
+let canciones = [
+    "musicaS/THE WEEKEND.MPEG",
+    "musicaS/MYTAWERS.MPEG",
+    "musicaS/CAROL G.MPEG",
+    "musicaS/FONK1.MPEG",
+    "musicaS/FONK2.MPEG",
+    "musicaS/FONK3.MPEG",
+
+    // ROCK
+    "musicaS/ROCK1.MPEG",
+    "musicaS/ROCK2.MPEG",
+    "musicaS/ROCK3.MPEG",
+    "musicaS/ROCK4.MPEG",
+    "musicaS/ROCK5.MPEG",
+    "musicaS/ROCK6.MPEG"
+];
+
+let nombresCanciones = [
+    "THE WEEKEND",
+    "MYTAWERS",
+    "KAROL G",
+    "PHONK",
+    "BAD BUNNY",
+    "AGRESIVE PHONK",
+    "ROCK1",
+    "ROCK2",
+    "ROCK3",
+    "ROCK4",
+    "ROCK5",
+    "ROCK6"
+];
+
+function agregarALista(indiceCancion) {
+
+    let listas = JSON.parse(localStorage.getItem("listas")) || [];
+
+    if (listas.length === 0) {
+        alert("Primero crea una lista");
+        return;
+    }
+
+    let nombreLista = prompt("Nombre de la lista:");
+
+    let lista = listas.find(l => l.nombre === nombreLista);
+
+    if (!lista) {
+        alert("Lista no encontrada");
+        return;
+    }
+
+    lista.canciones.push(nombresCanciones[indiceCancion]);
+
+    localStorage.setItem("listas", JSON.stringify(listas));
+
+    alert("Canción agregada correctamente");
+}
+    
+    "musicaS/THE WEEKEN.MPEG",
+    "musicaS/MYTAWERS.MPEG",
+    "musicaS/CAROL G.MPEG",
+    "musicaS/FONK1.MPEG",
+    "musicaS/FONK2.MPEG",
+    "musicaS/FONK3.MPEG",
+
+    // ROCK
+    "musicaS/ROCK1.MPEG",
+    "musicaS/ROCK2.MPEG",
+    "musicaS/ROCK3.MPEG",
+    "musicaS/ROCK4.MPEG",
+    "musicaS/ROCK5.MPEG",
+    "musicaS/ROCK6.MPEG"
+
+;
+
+<!---parte modificada del player-->
+
+let actual = 0;
+let player = document.getElementById("player");
+let progreso = document.getElementById("progreso");
+
+function reproducir(index) {
+    actual = index;
+    player.src = canciones[actual];
+    player.play();
+    actualizarTitulo();
+}
+
+function togglePlay() {
+    if (player.paused) {
+        player.play();
+    } else {
+        player.pause();
+    }
+}
+
+function siguiente() {
+    actual++;
+    if (actual >= canciones.length) actual = 0;
+    player.src = canciones[actual];
+    player.play();
+    actualizarTitulo();
+}
+
+function anterior() {
+    actual--;
+    if (actual < 0) actual = canciones.length - 1;
+    player.src = canciones[actual];
+    player.play();
+    actualizarTitulo();
+}
+
+function actualizarTitulo() {
+    let nombre = canciones[actual].split("/").pop();
+    document.getElementById("tituloCancion").innerText = "🎵 " + nombre;
+}
+
+// LISTAS NO SEAS GAY
+function cargarListas() {
+    let listas = JSON.parse(localStorage.getItem("listas")) || [];
+    let contenedor = document.getElementById("listas");
+
+    contenedor.innerHTML = "";
+
+    listas.forEach((lista, index) => {
+        let div = document.createElement("div");
+
+        let nombre = document.createElement("span");
+        nombre.innerText = "🎶 " + lista.nombre;
+
+        let btn = document.createElement("button");
+        btn.innerText = "Eliminar";
+
+        btn.onclick = function() {
+            if (confirm("¿Eliminar esta lista?")) {
+                listas.splice(index, 1);
+                localStorage.setItem("listas", JSON.stringify(listas));
+                cargarListas();
+            }
+        };
+
+        div.appendChild(nombre);
+        div.appendChild(btn);
+        contenedor.appendChild(div);
+    });
+}
+
+window.onload = cargarListas;
+
+// LINK TU MARIDO
+
+function irExplorar() {
+    window.location.href = "/explorar";
+}
+
+function crearLista() {
+    window.location.href = "/crear-lista";
+}
+
+
+function abrirSpotify() {
+    window.open("https://open.spotify.com", "_blank");
+}
+
+function abrirYTMusic() {
+    window.open("https://music.youtube.com", "_blank");
+}
+//  ACTUALIZAR BARRA DE PROGRESO
+player.addEventListener("timeupdate", () => {
+
+    let porcentaje =
+    (player.currentTime / player.duration) * 100;
+
+    progreso.style.width = porcentaje + "%";
+});
+
+
+//  BUSCADOR
+function buscarCancion() {
+
+    let input =
+    document.getElementById("buscador").value.toLowerCase();
+
+    let canciones =
+    document.querySelectorAll(".cancion");
+
+    canciones.forEach(card => {
+
+        let texto =
+        card.innerText.toLowerCase();
+
+        if (texto.includes(input)) {
+            card.style.display = "block";
+        } else {
+            card.style.display = "none";
+        }
+
+    });
+}
+</script>
+
+</body>
+</html>

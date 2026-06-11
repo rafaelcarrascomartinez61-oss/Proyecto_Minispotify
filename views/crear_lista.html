@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Crear lista</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #121212;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.box {
+    background: #1e1e1e;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+input {
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    margin-top: 10px;
+}
+
+button {
+    margin-top: 10px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    background: #1db954;
+    color: white;
+    cursor: pointer;
+}
+</style>
+
+</head>
+<body>
+    
+
+<div class="box">
+    <h2>🎶 Crear lista</h2>
+
+    <input type="text" id="nombre" placeholder="Nombre de la lista">
+    <br>
+
+    <button onclick="guardar()">Crear</button>
+    <br>
+    <button onclick="window.location.href='/inicio'">Volver</button>
+
+    <p id="msg"></p>
+</div>
+
+<script>
+function guardar() {
+    let nombre = document.getElementById("nombre").value;
+    let msg = document.getElementById("msg");
+
+    if (nombre === "") {
+        msg.innerHTML = "❌ Escribe un nombre";
+        msg.style.color = "red";
+        return;
+    }
+
+    let listas = JSON.parse(localStorage.getItem("listas")) || [];
+    listas.push({
+    nombre: nombre,
+    canciones: []
+});
+    localStorage.setItem("listas", JSON.stringify(listas));
+
+    msg.innerHTML = "✅ Lista creada";
+    msg.style.color = "lightgreen";
+
+    setTimeout(() => {
+    window.location.href = "/inicio";
+}, 1000);
+}
+</script>
+
+</body>
+</html>
